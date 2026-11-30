@@ -1,0 +1,51 @@
+﻿@model List<saatci.Models.Kategori>
+
+@{
+    ViewData["Title"] = "Kategoriler";
+}
+
+<div class="row g-4">
+    <div class="col-md-5">
+        <div class="card shadow-sm">
+            <div class="card-header bg-dark text-white">
+                Yeni Kategori Ekle
+            </div>
+            <div class="card-body">
+                <form asp-action="Ekle" method="post">
+                    <div class="mb-3">
+                        <label class="form-label">Kategori Adı</label>
+                        <input type="text" name="Ad" class="form-control" placeholder="Örn: Klasik" required />
+                    </div>
+                    <button type="submit" class="btn btn-warning fw-semibold">Kaydet</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-7">
+        <div class="card shadow-sm">
+            <div class="card-header bg-dark text-white">
+                Eklenen Kategoriler
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-striped mb-0">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Kategori Adı</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var kategori in Model)
+                        {
+                            <tr>
+                                <td>@kategori.Id</td>
+                                <td>@kategori.Ad</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

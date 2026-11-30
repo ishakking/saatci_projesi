@@ -1,50 +1,108 @@
 ﻿<!DOCTYPE html>
-<html lang="en">
+<html lang="tr">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - saatci</title>
-    <script type="importmap"></script>
+    <title>@ViewData["Title"] - Saatçi</title>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/saatci.styles.css" asp-append-version="true" />
+    <style>
+        body {
+            overflow-x: hidden;
+            background-color: #f4f6f9;
+        }
+
+        #wrapper {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        #sidebar {
+            width: 245px;
+            min-width: 245px;
+            background: linear-gradient(180deg, #16181d 0%, #212529 100%);
+            border-right: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .brand-box {
+            padding-bottom: 1rem;
+            margin-bottom: 1.25rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .brand-accent {
+            color: #d4af37;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        #sidebar .nav-link {
+            color: rgba(255, 255, 255, 0.72);
+            border-radius: 8px;
+            padding: 10px 14px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+            #sidebar .nav-link:hover {
+                color: #ffffff;
+                background-color: rgba(255, 255, 255, 0.08);
+                transform: translateX(3px);
+            }
+
+            #sidebar .nav-link.active {
+                color: #16181d;
+                background-color: #d4af37;
+                font-weight: 600;
+            }
+
+        .topbar {
+            background-color: #ffffff;
+            border-bottom: 1px solid #e5e7eb;
+            padding: 12px 24px;
+        }
+
+        #content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+    </style>
 </head>
 <body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">saatci</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
-                    </ul>
-                </div>
+    <div id="wrapper">
+        <nav id="sidebar" class="p-3">
+            <div class="brand-box">
+                <div class="fs-4 brand-accent">⌚ SAATÇİ</div>
+                <small class="text-white-50">Yönetim & Vitrin</small>
             </div>
+            <ul class="nav flex-column gap-1">
+                <li class="nav-item">
+                    <a class="nav-link active" asp-controller="Home" asp-action="Index">Ana Sayfa</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#">Ürünler</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" asp-controller="Kategori" asp-action="Index">Kategoriler</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#">Müşteriler</a>
+                </li>
+            </ul>
         </nav>
-    </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
+
+        <div id="content">
+            <header class="topbar d-flex justify-content-between align-items-center">
+                <span class="fw-semibold text-dark">@ViewData["Title"]</span>
+                <span class="badge bg-dark text-warning px-3 py-2">Saat Koleksiyonu</span>
+            </header>
+            <main role="main" class="p-4">
+                @RenderBody()
+            </main>
+        </div>
     </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - saatci - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-        </div>
-    </footer>
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/js/site.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>
