@@ -1,8 +1,86 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@model List<saatci.Models.Urun>
+
+@{
+    ViewData["Title"] = "Ana Sayfa";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<style>
+    .urun-kart-link {
+        text-decoration: none;
+        color: inherit;
+        display: block;
+        height: 100%;
+    }
+
+    .urun-kart {
+        border: 1px solid #eceef2;
+        border-radius: 12px;
+        background: #ffffff;
+        overflow: hidden;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+        .urun-kart:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.08);
+        }
+
+    .urun-gorsel-kutu {
+        aspect-ratio: 1 / 1;
+        width: 100%;
+        background-color: #f8f9fa;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        overflow: hidden;
+    }
+
+        .urun-gorsel-kutu img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: 8px;
+        }
+
+    .urun-fiyat {
+        color: #d4af37;
+        font-weight: 700;
+        font-size: 1.05rem;
+    }
+</style>
+
+@if (Model == null || !Model.Any())
+{
+    <div class="alert alert-light border text-center py-5">
+        Henüz vitrinde saat bulunmuyor.
+    </div>
+}
+else
+{
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4">
+        @foreach (var urun in Model)
+        {
+            <div class="col">
+                <a asp-controller="Home" asp-action="Detay" asp-route-id="@urun.Id" class="urun-kart-link">
+                    <div class="urun-kart h-100 d-flex flex-column">
+                        <div class="urun-gorsel-kutu">
+                            <img src="@(string.IsNullOrWhiteSpace(urun.ResimYolu) ? "/images/diesel.avif" : urun.ResimYolu)"
+                                 alt="@urun.Ad" />
+                        </div>
+                        <div class="p-3 d-flex flex-column flex-grow-1">
+                            <div class="text-muted small mb-1">@(urun.Kategori?.Ad ?? "Saat")</div>
+                            <div class="fw-semibold text-dark text-truncate">
+                                <span class="fw-bold">@urun.Marka</span> @urun.Ad
+                            </div>
+                            <div class="mt-auto pt-3 d-flex justify-content-between align-items-center">
+                                <span class="urun-fiyat">@urun.Fiyat.ToString("N2") ₺</span>
+                                <span class="small text-muted">Stok: @urun.Stok</span>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        }
+    </div>
+}

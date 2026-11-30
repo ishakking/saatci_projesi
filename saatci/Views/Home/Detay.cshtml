@@ -1,0 +1,103 @@
+﻿@model saatci.Models.Urun
+
+@{
+    ViewData["Title"] = $"{Model.Marka} {Model.Ad}";
+}
+
+<style>
+    .detay-kutu {
+        background: #ffffff;
+        border: 1px solid #eceef2;
+        border-radius: 14px;
+        padding: 28px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.05);
+    }
+
+    .detay-gorsel-alan {
+        aspect-ratio: 1 / 1;
+        background-color: #f8f9fa;
+        border-radius: 12px;
+        padding: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+    }
+
+        .detay-gorsel-alan img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+    .detay-fiyat {
+        color: #d4af37;
+        font-size: 1.85rem;
+        font-weight: 800;
+    }
+</style>
+
+<div class="mb-3">
+    <a asp-controller="Home" asp-action="Index" class="btn btn-outline-dark btn-sm">
+        ← Vitrine Dön
+    </a>
+</div>
+
+<div class="detay-kutu">
+    <div class="row g-4 align-items-center">
+        <div class="col-md-6">
+            <div class="detay-gorsel-alan">
+                <img src="@(string.IsNullOrWhiteSpace(Model.ResimYolu) ? "/images/diesel.avif" : Model.ResimYolu)"
+                     alt="@Model.Ad" />
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <span class="badge bg-dark text-warning mb-2 px-3 py-2">
+                @(Model.Kategori?.Ad ?? "Saat")
+            </span>
+
+            <h2 class="fw-bold text-dark mb-1">@Model.Marka</h2>
+            <h4 class="text-secondary fw-normal mb-4">@Model.Ad</h4>
+
+            <div class="detay-fiyat mb-4">
+                @Model.Fiyat.ToString("N2") ₺
+            </div>
+
+            <div class="border-top border-bottom py-3 mb-4">
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Marka:</span>
+                    <span class="fw-semibold">@Model.Marka</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Model:</span>
+                    <span class="fw-semibold">@Model.Ad</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Kategori:</span>
+                    <span class="fw-semibold">@(Model.Kategori?.Ad ?? "-")</span>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span class="text-muted">Stok Durumu:</span>
+                    @if (Model.Stok > 0)
+                    {
+                        <span class="badge bg-success">Stokta Var (@Model.Stok adet)</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-danger">Tükendi</span>
+                    }
+                </div>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="button" class="btn btn-warning fw-semibold px-4 py-2" disabled>
+                    Sepete Ekle (Yakında)
+                </button>
+                <a asp-controller="Home" asp-action="Index" class="btn btn-light border px-4 py-2">
+                    Tüm Saatler
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

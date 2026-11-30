@@ -69,24 +69,32 @@
     </style>
 </head>
 <body>
+    @{
+        var aktifController = ViewContext.RouteData.Values["controller"]?.ToString();
+    }
+
     <div id="wrapper">
         <nav id="sidebar" class="p-3">
             <div class="brand-box">
-                <div class="fs-4 brand-accent">⌚ SAATÇİ</div>
+                <div class="fs-4 brand-accent">⌚ Saat Veya Saat</div>
                 <small class="text-white-50">Yönetim & Vitrin</small>
             </div>
             <ul class="nav flex-column gap-1">
                 <li class="nav-item">
-                    <a class="nav-link active" asp-controller="Home" asp-action="Index">Ana Sayfa</a>
+                    <a class="nav-link @(aktifController == "Home" ? "active" : "")"
+                       asp-controller="Home" asp-action="Index">Ana Sayfa</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="#">Ürünler</a>
+                    <a class="nav-link @(aktifController == "Urun" ? "active" : "")"
+                       asp-controller="Urun" asp-action="Index">Ürünler</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" asp-controller="Kategori" asp-action="Index">Kategoriler</a>
+                    <a class="nav-link @(aktifController == "Kategori" ? "active" : "")"
+                       asp-controller="Kategori" asp-action="Index">Kategoriler</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="#">Müşteriler</a>
+                    <a class="nav-link @(aktifController == "Musteri" ? "active" : "")"
+                       href="#">Müşteriler</a>
                 </li>
             </ul>
         </nav>
