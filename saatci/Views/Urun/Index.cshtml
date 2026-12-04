@@ -1,7 +1,19 @@
 ﻿@model List<saatci.Models.Urun>
-
 @{
     ViewData["Title"] = "Ürünler";
+    var bildirimMesaji = TempData["Bildirim"] as string;
+}
+
+<!-- Silme sonrası sayfanın üstünde çıkan bildirim -->
+@if (!string.IsNullOrWhiteSpace(bildirimMesaji))
+{
+    <div id="ustBildirim" class="alert alert-dark text-white alert-dismissible fade show shadow-sm d-flex align-items-center justify-content-between mb-3" role="alert" style="border-left: 4px solid #d4af37;">
+        <div>
+            <span class="badge bg-warning text-dark me-2">Bilgi</span>
+            <strong>@bildirimMesaji</strong>
+        </div>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="Kapat"></button>
+    </div>
 }
 
 <div class="card shadow-sm">
@@ -19,6 +31,7 @@
                     <th>Kategori</th>
                     <th>Fiyat</th>
                     <th>Stok</th>
+                    <th>İşlem</th>
                 </tr>
             </thead>
             <tbody>
@@ -35,9 +48,76 @@
                         <td>@(urun.Kategori?.Ad ?? "-")</td>
                         <td>@urun.Fiyat.ToString("N2") ₺</td>
                         <td>@urun.Stok</td>
+                        <td>
+                            <button type="button"
+                                    class="btn btn-sm btn-danger btn-sil-dialog"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#silmeDialogModal"
+                                    data-id="@urun.Id"
+                                    data-ad="@urun.Marka - @urun.Ad">
+                                Sil
+                            </button>
+                        </td>
                     </tr>
                 }
             </tbody>
         </table>
     </div>
 </div>
+
+<!-- Bootstrap 5 Modal Dialog -->
+<div class="modal fade" id="silmeDialogModal" tabindex="-1" aria-labelledby="silmeDialogLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header bg-dark text-white">
+                <h5 class="modal-title" id="silmeDialogLabel">Silme Onayı</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Kapat"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-2">Şu saati kalıcı olarak silmek istediğine emin misin?</p>
+                <p class="fw-bold mb-0" style="color: #d4af37;" id="dialogSaatAdi"></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Vazgeç</button>
+                <form asp-action="Silme" method="post" class="d-inline m-0">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" id="dialogSilinecekId" name="id" value="" />
+                    <button type="submit" class="btn btn-danger">Evet, Sil</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function () {
+        function baslatSilmeDialog() {
+            var butonlar = document.querySelectorAll(".btn-sil-dialog");
+            var idInput = document.getElementById("dialogSilinecekId");
+            var adAlani = document.getElementById("dialogSaatAdi");
+
+            for (var i = 0; i < butonlar.length; i++) {
+                (function (btn) {
+                    btn.addEventListener("click", function () {
+                        var id = btn.getAttribute("data-id");
+                        var ad = btn.getAttribute("data-ad");
+
+                        if (idInput && id) {
+                            idInput.setAttribute("value", id);
+                        }
+
+                        if (adAlani) {
+                            adAlani.textContent = ad ? ad : "Seçili saat";
+                        }
+                    });
+                })(butonlar[i]);
+            }
+        }
+
+        if (document.readyState === "loading") {
+            document.addEventListener("DOMContentLoaded", baslatSilmeDialog);
+        } else {
+            baslatSilmeDialog();
+        }
+    })();
+</script>
