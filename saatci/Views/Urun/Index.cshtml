@@ -4,7 +4,7 @@
     var bildirimMesaji = TempData["Bildirim"] as string;
 }
 
-<!-- Silme sonrası sayfanın üstünde çıkan bildirim -->
+<!-- Silme/Güncelleme sonrası sayfanın üstünde çıkan bildirim -->
 @if (!string.IsNullOrWhiteSpace(bildirimMesaji))
 {
     <div id="ustBildirim" class="alert alert-dark text-white alert-dismissible fade show shadow-sm d-flex align-items-center justify-content-between mb-3" role="alert" style="border-left: 4px solid #d4af37;">
@@ -15,6 +15,26 @@
         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="Kapat"></button>
     </div>
 }
+
+<!-- Ürün Arama Çubuğu -->
+<form asp-action="Index" method="get" class="row g-2 align-items-center mb-3">
+    <div class="col-sm-8 col-md-6">
+        <input type="text"
+               name="arama"
+               value="@ViewBag.AramaKelimesi"
+               class="form-control"
+               placeholder="Saat adı, marka veya kategori ara..." />
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-dark">Ara</button>
+    </div>
+    @if (!string.IsNullOrWhiteSpace(ViewBag.AramaKelimesi as string))
+    {
+        <div class="col-auto">
+            <a asp-action="Index" class="btn btn-outline-secondary">Temizle</a>
+        </div>
+    }
+</form>
 
 <div class="card shadow-sm">
     <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
@@ -49,6 +69,7 @@
                         <td>@urun.Fiyat.ToString("N2") ₺</td>
                         <td>@urun.Stok</td>
                         <td>
+                            <a asp-action="Guncelle" asp-route-id="@urun.Id" class="btn btn-sm btn-warning fw-semibold me-1">Güncelle</a>
                             <button type="button"
                                     class="btn btn-sm btn-danger btn-sil-dialog"
                                     data-bs-toggle="modal"

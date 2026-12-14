@@ -15,9 +15,23 @@ namespace saatci.Controllers
             _env = env;
         }
 
-        public IActionResult Index()
+        public IActionResult Index(string? arama)
         {
-            var urunler = _context.Urunler.Include(u => u.Kategori).ToList();
+            var sorgu = _context.Urunler
+                .Include(u => u.Kategori)
+                .AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(arama))
+            {
+                var kelime = arama.Trim().ToLower();
+                sorgu = sorgu.Where(u =>
+                    (u.Ad != null && u.Ad.ToLower().Contains(kelime)) ||
+                    (u.Marka != null && u.Marka.ToLower().Contains(kelime)) ||
+                    (u.Kategori != null && u.Kategori.Ad != null && u.Kategori.Ad.ToLower().Contains(kelime)));
+            }
+
+            ViewBag.AramaKelimesi = arama;
+            var urunler = sorgu.ToList();
             return View(urunler);
         }
 
@@ -80,6 +94,76 @@ namespace saatci.Controllers
                 TempData["Bildirim"] = $"{silinenSaat} silindi.";
             }
 
+            return RedirectToAction("Index");
+        }
+        [HttpGet]
+        public IActionResult Guncelle(int id)
+        {
+            var urun = _context.Urunler.Find(id);
+            if (urun == null)
+            {
+                return NotFound();
+            }
+
+            ViewBag.Kategoriler = _context.Kategoriler.ToList();
+            ViewBag.HazirGorseller = HazirGorselleriGetir();
+            return View(urun);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult Guncelle(Urun guncelUrun, IFormFile? gorselDosyasi)
+        {
+            //hangi saat olugunu belirlemek için Id kullanılır
+            var mevcutUrun = _context.Urunler.Find(guncelUrun.Id);
+            if (mevcutUrun == null)
+            {
+                return NotFound();
+            }
+
+            if (string.IsNullOrWhiteSpace(guncelUrun.Ad))
+            {
+                ViewBag.Kategoriler = _context.Kategoriler.ToList();
+                ViewBag.HazirGorseller = HazirGorselleriGetir();
+                return View(guncelUrun);
+            }
+
+            mevcutUrun.Ad = guncelUrun.Ad;
+            mevcutUrun.Marka = guncelUrun.Marka;
+            mevcutUrun.Fiyat = guncelUrun.Fiyat;
+            mevcutUrun.Stok = guncelUrun.Stok;
+            mevcutUrun.KategoriId = guncelUrun.KategoriId;
+            //Yeni foto vs. eski foto önceliğ
+            if (gorselDosyasi != null && gorselDosyasi.Length > 0)
+            {
+                var uzanti = Path.GetExtension(gorselDosyasi.FileName);
+                var dosyaAdi = $"{Guid.NewGuid()}{uzanti}";
+                var kayitKlasoru = Path.Combine(_env.WebRootPath, "images");
+
+                if (!Directory.Exists(kayitKlasoru))
+                    Directory.CreateDirectory(kayitKlasoru);
+
+                var tamYol = Path.Combine(kayitKlasoru, dosyaAdi);
+                using (var stream = new FileStream(tamYol, FileMode.Create))
+                {
+                    gorselDosyasi.CopyTo(stream);
+                }
+
+                mevcutUrun.ResimYolu = $"/images/{dosyaAdi}";
+            }
+            else if (!string.IsNullOrWhiteSpace(guncelUrun.ResimYolu))
+            {
+                mevcutUrun.ResimYolu = guncelUrun.ResimYolu;
+            }
+            else if (string.IsNullOrWhiteSpace(mevcutUrun.ResimYolu))
+            {
+                mevcutUrun.ResimYolu = "/images/diesel.avif";
+            }
+            //Veritabanına yazma ve bildirim
+            _context.Urunler.Update(mevcutUrun);
+            _context.SaveChanges();
+
+            TempData["Bildirim"] = $"{mevcutUrun.Marka} - {mevcutUrun.Ad} güncellendi.";
             return RedirectToAction("Index");
         }
 

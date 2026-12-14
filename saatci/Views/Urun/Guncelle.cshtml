@@ -1,0 +1,172 @@
+﻿@model saatci.Models.Urun
+@using saatci.Models
+
+@{
+    ViewData["Title"] = "Saat Güncelle";
+    var kategoriler = ViewBag.Kategoriler as List<Kategori> ?? new List<Kategori>();
+    var hazirGorseller = ViewBag.HazirGorseller as List<string> ?? new List<string>();
+    var aktifGorsel = !string.IsNullOrWhiteSpace(Model.ResimYolu)
+        ? Model.ResimYolu
+        : (hazirGorseller.FirstOrDefault() ?? "/images/diesel.avif");
+}
+
+<style>
+    .gorsel-secim-kutu {
+        width: 82px;
+        height: 82px;
+        border: 2px solid #dee2e6;
+        border-radius: 10px;
+        padding: 6px;
+        cursor: pointer;
+        background: #f8f9fa;
+        transition: all 0.2s ease;
+        user-select: none;
+    }
+
+        .gorsel-secim-kutu:hover {
+            border-color: #d4af37;
+            transform: scale(1.04);
+        }
+
+        .gorsel-secim-kutu.secili {
+            border: 3px solid #d4af37;
+            background: #fffdf5;
+            box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.25);
+        }
+
+        .gorsel-secim-kutu img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            pointer-events: none;
+        }
+</style>
+
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <div class="card shadow-sm">
+            <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+                <span>Saat Güncelle</span>
+                <a asp-action="Index" class="btn btn-sm btn-outline-light">Listeye Dön</a>
+            </div>
+            <div class="card-body">
+                @*dosya yükleme*@
+                <form asp-action="Guncelle" method="post" enctype="multipart/form-data">
+                    @Html.AntiForgeryToken()
+                    @*hangi kaydın güncelleneceği*@
+                    <input type="hidden" name="Id" value="@Model.Id" />
+
+                    <div class="mb-3">
+                        <label class="form-label">Saat Adı</label>
+                        <input type="text" name="Ad" value="@Model.Ad" class="form-control" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Marka</label>
+                        <input type="text" name="Marka" value="@Model.Marka" class="form-control" required />
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Fiyat</label>
+                            <input type="number" step="0.01" name="Fiyat" value="@Model.Fiyat.ToString(System.Globalization.CultureInfo.InvariantCulture)" class="form-control" required />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Stok</label>
+                            <input type="number" name="Stok" value="@Model.Stok" class="form-control" required />
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Kategori</label>
+                        <select name="KategoriId" class="form-select" required>
+                            <option value="" disabled hidden>Kategori Seçin</option>
+                            @foreach (var kat in kategoriler)
+                            {
+                                if (kat.Id == Model.KategoriId)
+                                {
+                                    <option value="@kat.Id" selected>@kat.Ad</option>
+                                }
+                                else
+                                {
+                                    <option value="@kat.Id">@kat.Ad</option>
+                                }
+                            }
+                        </select>
+                    </div>
+
+                    <input type="hidden" id="ResimYoluInput" name="ResimYolu" value="@aktifGorsel" />
+
+                    @if (hazirGorseller.Count > 0)
+                    {
+                        <div class="mb-3">
+                            <label class="form-label d-block">Kayıtlı Görsellerden Seç (Tıkla)</label>
+                            <div class="d-flex flex-wrap gap-2">
+                                @foreach (var yol in hazirGorseller)
+                                {
+                                    var aktifSinif = yol == aktifGorsel ? "gorsel-secim-kutu secili" : "gorsel-secim-kutu";
+                                    <div class="@aktifSinif" data-yol="@yol">
+                                        <img src="@yol" alt="Saat Görseli" />
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    }
+
+                    <div class="mb-4">
+                        <label class="form-label">Veya Bilgisayardan Yeni Fotoğraf Yükle</label>
+                        <input type="file" id="GorselDosyasiInput" name="gorselDosyasi" class="form-control" accept="image/*" />
+                        <small class="text-muted">Bilgisayardan dosya seçersen yukarıdaki seçim yerine yüklediğin fotoğraf kullanılır.</small>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-warning fw-semibold">Güncelle</button>
+                        <a asp-action="Index" class="btn btn-secondary">İptal</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function () {
+        function baslatSecici() {
+            var kutular = document.querySelectorAll(".gorsel-secim-kutu");
+            var gizliInput = document.getElementById("ResimYoluInput");
+            var dosyaInput = document.getElementById("GorselDosyasiInput");
+
+            for (var i = 0; i < kutular.length; i++) {
+                (function (aktifKutu) {
+                    aktifKutu.addEventListener("click", function () {
+                        for (var j = 0; j < kutular.length; j++) {
+                            kutular[j].classList.remove("secili");
+                        }
+
+                        aktifKutu.classList.add("secili");
+
+                        var secilenYol = aktifKutu.getAttribute("data-yol");
+                        if (secilenYol && gizliInput) {
+                            gizliInput.setAttribute("value", secilenYol);
+                        }
+
+                        if (dosyaInput) {
+                            dosyaInput.setAttribute("value", "");
+                        }
+                    });
+                })(kutular[i]);
+            }
+
+            if (dosyaInput) {
+                dosyaInput.addEventListener("change", function () {
+                    for (var k = 0; k < kutular.length; k++) {
+                        kutular[k].classList.remove("secili");
+                    }
+                });
+            }
+        }
+
+        if (document.readyState === "loading") {
+            document.addEventListener("DOMContentLoaded", baslatSecici);
+        } else {
+            baslatSecici();
+        }
+    })();
+</script>
